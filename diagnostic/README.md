@@ -8,8 +8,8 @@ As the DevStack stack user:
 
     cd /opt/stack/devstack
     git fetch github
-    git switch vm-review-20261216
-    git pull --ff-only github vm-review-20261216
+    git switch training-orchestration-20261216
+    git pull --ff-only github training-orchestration-20261216
     bash -n diagnostic/run.sh
     source /opt/stack/devstack/openrc admin admin
     bash diagnostic/run.sh --upload
@@ -22,8 +22,9 @@ The script asks for the literal confirmation YES before publishing anything.
 - Libvirt domains, disk paths, interfaces, pools and Nova instance directories.
 - OpenStack API inventory: compute, servers, projects, images, networks, subnets,
   routers, ports, volumes and endpoints.
-- Nova safe configuration fields, cells, host mappings, systemd state and
-  filtered error journal.
+- Nova safe configuration fields from nova.conf and nova-cpu.conf, file permissions,
+  systemd effective unit metadata, cells, host mappings, Placement API visibility,
+  and filtered compute/conductor error journals.
 - OpenStack service units, database/message-broker state, OVN and OVS.
 - Kubernetes tools, nodes, namespaces, pods, services, deployments, storage
   classes, CRI and Helm, when installed.
@@ -62,8 +63,9 @@ guest disks. It uses sudo only for read-only host inspection.
 
 Do not upload reports to a public repository. Reports include operational
 metadata such as hostnames, IP and MAC addresses, resource UUIDs, service
-names, and disk paths. Database URLs, RabbitMQ URLs, tokens and complete
-configuration files are not collected. Review the report before confirming
+names, and disk paths. Database URLs, RabbitMQ URLs, tokens, passwords and complete
+configuration files are not collected. Nova configuration collection uses an
+allow-list of non-secret settings and explicitly redacts connection values. Review the report before confirming
 upload.
 
 The upload uses a temporary Git worktree and stages only diagnostic/reports/.
