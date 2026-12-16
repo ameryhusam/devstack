@@ -13,6 +13,119 @@ refuses to start with an error similar to:
 This is a diagnosis and recovery guide, not a DevStack reset. It is designed
 to preserve existing libvirt guests and their disk files.
 
+Diagnostic workflow
+===================
+
+The audit collector is maintained at:
+
+  tools/nova-recovery-audit.sh
+
+It is intended to be the single collection entry point. It gathers a consistent
+read-only snapshot of the host, Nova configuration (safe fields only), systemd
+states, Nova cell and host mappings, libvirt domain UUIDs/states/disk paths,
+instance-directory metadata, filtered Nova error excerpts, and the OpenStack
+API view of compute services, hypervisors, servers, projects, images, networks,
+ports, subnets, routers, and volumes. It also inventories likely backup
+filenames without reading backup contents.
+
+The collector does not query or print database credentials, RabbitMQ URLs,
+tokens, or complete configuration files. It does not write to any OpenStack
+database, alter configuration, start or stop services, or modify guest disks.
+
+Step 1: Update the diagnostic script
+====================================
+
+Run as the stack user:
+
+  cd /opt/stack/devstack
+  git fetch github
+  git switch vm-review-20261216
+  git pull --ff-only github vm-review-20261216
+  bash -n tools/nova-recovery-audit.sh
+
+Do not switch to master for this workflow. The diagnostic changes are kept on
+vm-review-20261216.
+
+Step 2: Collect one report
+==========================
+
+Load the DevStack admin credentials and run the collector:
+
+  source /opt/stack/devstack/openrc admin admin
+  bash tools/nova-recovery-audit.sh
+
+The report is saved under:
+
+  ~/nova-diagnostics/nova-audit-<UTC timestamp>.txt
+
+The report directory and file are private to the stack user by default. The
+collector prints the exact path at the end. To choose a different path:
+
+  bash tools/nova-recovery-audit.sh --output /path/to/nova-audit.txt
+
+Run the collector again after a material configuration or service-state change.
+Each run creates a new timestamped report; it does not overwrite the previous
+report unless an explicit --output path is supplied.
+
+Step 3: Optional upload to GitHub
+=================================
+
+The repository must be private and the stack user's Git remote authentication
+must already be configured. No token or password is embedded in the script.
+
+To collect and then request an upload:
+
+  bash tools/nova-recovery-audit.sh --upload
+
+The script displays the target and requires the operator to type YES. It uploads
+only the generated report, not source files, local.conf files, credentials, or
+other untracked content. Reports are committed to the dedicated branch:
+
+  diagnostics/nova-audit
+
+Report path:
+
+  diagnostics/reports/nova-audit-<UTC timestamp>.txt
+
+The upload uses the configured Git remote named github by default. Override
+the remote or report branch only when deliberately configured:
+
+  DIAG_GIT_REMOTE=github DIAG_GIT_BRANCH=diagnostics/nova-audit \
+    bash tools/nova-recovery-audit.sh --upload
+
+A report still contains operational metadata such as host name, resource UUIDs,
+IP addresses, MAC addresses, and local disk paths. Review the report before
+uploading it. Do not upload it to a public repository. The explicit YES prompt
+is a final confirmation, not a guarantee that all environment-specific
+sensitive information has been removed.
+
+If Git authentication, remote access, or push permissions are unavailable,
+the script retains the local report and reports the upload failure. It does
+not alter the DevStack working branch. The upload uses a temporary Git
+worktree and adds only the report file.
+
+Step 4: Analyze and update
+==========================
+
+After upload, provide the report branch name and report filename (or the
+GitHub URL). The diagnostic report should be analyzed against the previous
+reports to identify changes over time. The next diagnostic revision should be
+based on the unresolved evidence gaps, not on assumptions.
+
+The diagnostic phases are:
+
+1. Environment identity and software versions.
+2. Safe Nova configuration and effective host-related settings.
+3. API, conductor, and compute service states.
+4. Registered Nova cells and host mappings.
+5. Libvirt domains, UUIDs, power states, disk paths, and interfaces.
+6. Nova instance-directory metadata.
+7. Filtered Nova compute/conductor error excerpts.
+8. OpenStack API inventory and resource ownership.
+9. Backup inventory metadata.
+10. Comparison with prior reports and a decision on the next safe read-only
+   checks or an explicitly approved recovery action.
+
 Important limitations
 =====================
 
@@ -41,29 +154,7 @@ Until the audit is complete:
 * Preserve DevStack and all existing VM disk files.
 * Never share passwords, database URLs, RabbitMQ URLs, or tokens in diagnostic output.
 
-Step 1: Run the read-only audit
-===============================
-
-Run as the stack user on the DevStack server. Load the local admin credentials:
-
-  cd /opt/stack/devstack
-  source openrc admin admin
-
-Run the audit script included in this branch:
-
-  bash tools/nova-recovery-audit.sh | tee ~/nova-recovery-audit.txt
-
-The script reports safe Nova configuration fields, service states, libvirt
-domain names and UUIDs, instance directory entries, registered Nova cells,
-and the OpenStack view of compute services, hypervisors, servers, and projects.
-It does not change services or databases.
-
-If the installed OpenStack client does not support --all-projects for server
-list, retain the rest of the report and inspect the supported options with:
-
-  openstack server list --help
-
-Step 2: Preserve and identify the existing guests
+Step 5: Preserve and identify the existing guests
 =================================================
 
 Compare UUIDs from virsh list --all --uuid with instance UUIDs visible through
@@ -74,8 +165,8 @@ A domain visible in libvirt but absent from the Nova API must not be re-imported
 until its original Nova record, cell, host, and disk association are understood.
 Do not create a duplicate server record.
 
-Step 3: Identify the correct Nova database and cell
-===================================================
+Step 6: Identify the correct Nova database and cell
+====================================================
 
 Review the redacted audit output locally alongside protected copies of:
 
@@ -94,7 +185,7 @@ Do not infer the correct database from its name alone. Confirm its backup
 timestamp, schema state, service records, instance records, and matching cell
 mapping before considering restoration.
 
-Step 4: Choose a recovery path
+Step 7: Choose a recovery path
 ==============================
 
 A. Verified old Keystone and Nova backups exist
@@ -129,7 +220,7 @@ and network backends. Reconcile instance UUID, flavor, image metadata, network
 ports, volumes, security groups, metadata, and Placement allocations. Do not
 invent Nova database rows.
 
-Step 5: Restore project ownership only after VM records are healthy
+Step 8: Restore project ownership only after VM records are healthy
 ====================================================================
 
 If the old Keystone project backup is recoverable, restoring the original
@@ -146,8 +237,8 @@ APIs and administrative permissions.
 * Nova servers: restore or reconcile Nova records first. Changing a Keystone
   project UUID cannot recreate a missing server record.
 
-Step 6: Validate after an approved recovery
-============================================
+Step 9: Validate after an approved recovery
+===========================================
 
 After the database, cell, and host diagnosis and an approved recovery, verify:
 
