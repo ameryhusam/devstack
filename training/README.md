@@ -1,6 +1,6 @@
 # Telco Cloud Training Environment
 
-This directory defines a **new, isolated training stack** on top of the existing DevStack installation. It does not repair Nova, restore deleted database rows, or modify existing instances.
+This directory defines the next training workload within the **existing DevStack installation and the currently authenticated OpenStack project**. It does not create a replacement OpenStack/Keystone project, reinstall DevStack, repair Nova automatically, restore database rows, or modify existing instances.
 
 ## Current readiness
 
@@ -20,9 +20,9 @@ Therefore **do not deploy yet**. Restore Nova Compute/Conductor and Heat API fir
 - Open5GS 5G Core deployed after Kubernetes networking is validated.
 - Heat owns the VM and its dedicated SSH security group as one stack.
 - The template attaches to an existing Neutron network; it does not create a duplicate network, subnet, router, or floating IP.
-- Existing flavors are reused. The suggested starting flavor is `m1.medium` (2 vCPU / 4 GiB RAM), subject to actual host capacity.
+- Existing flavors are reused. The requested test flavor is `m1.small` (1 vCPU / 2 GiB RAM / 20 GiB root disk). It is reused if its live definition matches these values.
 
-This is a functional training target, not a production 5G NFVI profile. The current hypervisor host was previously measured at 2 vCPU and about 7.7 GiB RAM total, so it cannot safely host this VM alongside DevStack without first increasing host capacity or freeing resources. Do not resize or delete existing VMs to make room until their disks are backed up and their purpose is confirmed.
+This is a functional training target, not a production 5G NFVI profile. The current host was last measured at 2 vCPU and about 7.7 GiB RAM total. A 1-vCPU/2-GiB test guest is a constrained lab workload and may compete with DevStack; verify current available memory and CPU before deployment. Do not resize or delete existing VMs to make room until their disks are backed up and their purpose is confirmed.
 
 ## Credentials and VM login
 
@@ -48,18 +48,18 @@ Copy `config/lab.env.example` to `config/lab.env` on the DevStack host and fill 
 
 Required values:
 
-- `LAB_IMAGE_ID`: existing Ubuntu cloud image UUID in Glance.
+- `LAB_IMAGE_ID`: Ubuntu cloud image UUID visible to the currently authenticated project in Glance.
 - `LAB_NETWORK_ID`: UUID of an existing network that the deployment project is authorized to use.
 - `LAB_SSH_CIDR`: your trusted public source IP in CIDR form (avoid `0.0.0.0/0`).
 - `LAB_SSH_PUBLIC_KEY_FILE`: local path to the SSH public key.
 
-The template defaults to the existing `m1.medium` flavor. Verify actual flavor visibility and host capacity before using it.
+The template defaults to `m1.small`. Preflight verifies that the live flavor has 1 vCPU, 2048 MB RAM and a 20 GB root disk. Verify host capacity before deployment.
 
 ## Safe workflow
 
 1. Diagnose and repair Nova Compute/Conductor and Heat API; do not run DevStack reset scripts.
 2. Confirm which project owns the selected network and whether the deployment project can use it.
-3. Upload one Ubuntu cloud image to Glance; do not create duplicate images.
+3. Confirm the selected Ubuntu image is visible to the current project. If an image must be copied from another project, first verify its owner, visibility, format, checksum and source availability; copy it as a distinct Glance image and retain the original until the new image is verified. Do not assume a missing Glance record can be reconstructed from an image name.
 4. Run the read-only preflight:
 
    ```bash
