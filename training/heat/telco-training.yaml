@@ -1,0 +1,113 @@
+heat_template_version: 2018-08-31
+
+description: >
+  Single Ubuntu training VM for kubeadm/containerd and Open5GS learning.
+  Reuses an existing Glance image, Nova flavor, and Neutron network.
+  Creates only this stack's VM and SSH security group.
+
+parameters:
+  image_id:
+    type: string
+    label: Ubuntu cloud image UUID
+    description: UUID of an existing Ubuntu cloud image in Glance.
+
+  flavor:
+    type: string
+    label: Nova flavor
+    description: Existing flavor name or ID. m1.medium is the suggested target (2 vCPU, 4 GiB RAM).
+    default: m1.medium
+
+  private_network_id:
+    type: string
+    label: Existing Neutron network UUID
+    description: Existing network accessible to the project deploying this stack.
+
+  ssh_cidr:
+    type: string
+    label: Trusted SSH source CIDR
+    description: Restrict SSH to your own public IP, for example 203.0.113.10/32. Do not use 0.0.0.0/0.
+
+  login_user:
+    type: string
+    label: VM login user
+    default: labadmin
+    constraints:
+      - length:
+          min: 3
+          max: 32
+      - allowed_pattern: '^[a-z_][a-z0-9_-]*$'
+
+  ssh_public_key:
+    type: string
+    label: SSH public key
+    description: Public key only. Never provide a private key or password here.
+
+resources:
+  training_ssh_security_group:
+    type: OS::Neutron::SecurityGroup
+    properties:
+      name: telco-training-ssh
+      description: SSH access restricted to the operator-supplied trusted CIDR.
+      rules:
+        - direction: ingress
+          ethertype: IPv4
+          protocol: tcp
+          port_range_min: 22
+          port_range_max: 22
+          remote_ip_prefix: { get_param: ssh_cidr }
+        - direction: egress
+          ethertype: IPv4
+          protocol: null
+          remote_ip_prefix: 0.0.0.0/0
+        - direction: egress
+          ethertype: IPv6
+          protocol: null
+          remote_ip_prefix: ::/0
+
+  training_vm:
+    type: OS::Nova::Server
+    properties:
+      name: telco-training-ubuntu
+      image: { get_param: image_id }
+      flavor: { get_param: flavor }
+      networks:
+        - network: { get_param: private_network_id }
+      security_groups:
+        - { get_resource: training_ssh_security_group }
+      config_drive: true
+      user_data_format: RAW
+      user_data:
+        str_replace:
+          template: |
+            #cloud-config
+            hostname: telco-training
+            manage_etc_hosts: true
+            users:
+              - default
+              - name: __LOGIN_USER__
+                gecos: Telco Training Administrator
+                groups: [sudo]
+                shell: /bin/bash
+                sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+                lock_passwd: true
+                ssh_authorized_keys:
+                  - __SSH_PUBLIC_KEY__
+            ssh_pwauth: false
+            disable_root: true
+            package_update: false
+          params:
+            __LOGIN_USER__: { get_param: login_user }
+            __SSH_PUBLIC_KEY__: { get_param: ssh_public_key }
+
+outputs:
+  server_id:
+    description: UUID of the training VM.
+    value: { get_resource: training_vm }
+
+  server_name:
+    description: Name of the training VM.
+    value: telco-training-ubuntu
+
+  security_group_id:
+    description: SSH security group created by this stack.
+    value: { get_resource: training_ssh_security_group }
