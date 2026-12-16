@@ -1,0 +1,149 @@
+
+========== OPENSTACK SERVICE PROCESSES ==========
+  apache2.service                                                                                   loaded    active   running The Apache HTTP Server
+  devstack@c-api.service                                                                            loaded    active   running Devstack devstack@c-api.service
+  devstack@c-sch.service                                                                            loaded    active   running Devstack devstack@c-sch.service
+  devstack@c-vol.service                                                                            loaded    active   running Devstack devstack@c-vol.service
+  devstack@dstat.service                                                                            loaded    active   running Devstack devstack@dstat.service
+  devstack@etcd.service                                                                             loaded    active   running Devstack devstack@etcd.service
+  devstack@g-api.service                                                                            loaded    active   running Devstack devstack@g-api.service
+  devstack@keystone.service                                                                         loaded    active   running Devstack devstack@keystone.service
+  devstack@n-api-meta.service                                                                       loaded    active   running Devstack devstack@n-api-meta.service
+  devstack@n-api.service                                                                            loaded    active   running Devstack devstack@n-api.service
+  devstack@n-cond-cell1.service                                                                     loaded    active   running Devstack devstack@n-cond-cell1.service
+● devstack@n-cpu.service                                                                            loaded    failed   failed  Devstack devstack@n-cpu.service
+  devstack@n-novnc-cell1.service                                                                    loaded    active   running Devstack devstack@n-novnc-cell1.service
+  devstack@n-sch.service                                                                            loaded    active   running Devstack devstack@n-sch.service
+  devstack@n-super-cond.service                                                                     loaded    active   running Devstack devstack@n-super-cond.service
+  devstack@neutron-api.service                                                                      loaded    active   running Devstack devstack@neutron-api.service
+  devstack@neutron-ovn-maintenance-worker.service                                                   loaded    active   running Devstack devstack@neutron-ovn-maintenance-worker.service
+  devstack@neutron-periodic-workers.service                                                         loaded    active   running Devstack devstack@neutron-periodic-workers.service
+  devstack@neutron-rpc-server.service                                                               loaded    active   running Devstack devstack@neutron-rpc-server.service
+  devstack@placement-api.service                                                                    loaded    active   running Devstack devstack@placement-api.service
+  devstack@q-ovn-agent.service                                                                      loaded    active   running Devstack devstack@q-ovn-agent.service
+  libvirt-guests.service                                                                            loaded    active   exited  libvirt guests suspend/resume service
+  libvirtd.service                                                                                  loaded    active   running libvirt legacy monolithic daemon
+  mysql.service                                                                                     loaded    active   running MySQL Community Server
+  netplan-ovs-cleanup.service                                                                       loaded    inactive dead    OpenVSwitch configuration for cleanup
+  ovn-central.service                                                                               loaded    active   exited  Open Virtual Network central components
+  ovn-controller-vtep.service                                                                       loaded    inactive dead    Open Virtual Network VTEP gateway controller daemon
+  ovn-controller.service                                                                            loaded    active   running Open Virtual Network host control daemon
+  ovn-host.service                                                                                  loaded    active   exited  Open Virtual Network host components
+  ovn-northd.service                                                                                loaded    active   running Open Virtual Network central control daemon
+  ovn-ovsdb-server-nb.service                                                                       loaded    active   running Open vSwitch database server for OVN Northbound database
+  ovn-ovsdb-server-sb.service                                                                       loaded    active   running Open vSwitch database server for OVN Southbound database
+  ovs-record-hostname.service                                                                       loaded    active   exited  Open vSwitch Record Hostname
+  ovs-vswitchd.service                                                                              loaded    active   running Open vSwitch Forwarding Unit
+  ovsdb-server.service                                                                              loaded    active   running Open vSwitch Database Unit
+  rabbitmq-server.service                                                                           loaded    active   running RabbitMQ Messaging Server
+  virtlockd.service                                                                                 loaded    active   running libvirt locking daemon
+  virtlogd.service                                                                                  loaded    active   running libvirt logging daemon
+
+$ systemctl show mariadb.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+Result=success
+[exit_code=0]
+
+$ systemctl show mysql.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=loaded
+ActiveState=active
+SubState=running
+Result=success
+[exit_code=0]
+
+$ systemctl show rabbitmq-server.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=loaded
+ActiveState=active
+SubState=running
+Result=success
+[exit_code=0]
+
+========== OVN OVS ==========
+ovs-vsctl installed
+ovn-nbctl installed
+ovn-sbctl installed
+
+$ sudo ovs-vsctl show
+2898d607-24a0-416b-a4b7-37a8ade3d0e6
+    Manager "ptcp:6640:127.0.0.1"
+        is_connected: true
+    Bridge br-int
+        fail_mode: secure
+        datapath_type: system
+        Port tap9bccf798-01
+            Interface tap9bccf798-01
+        Port br-int
+            Interface br-int
+                type: internal
+        Port tap2c69d0ef-31
+            Interface tap2c69d0ef-31
+        Port patch-br-int-to-provnet-c95523c8-5614-4431-875a-dc8837876da0
+            Interface patch-br-int-to-provnet-c95523c8-5614-4431-875a-dc8837876da0
+                type: patch
+                options: {peer=patch-provnet-c95523c8-5614-4431-875a-dc8837876da0-to-br-int}
+    Bridge br-ex
+        Port br-ex
+            Interface br-ex
+                type: internal
+        Port patch-provnet-c95523c8-5614-4431-875a-dc8837876da0-to-br-int
+            Interface patch-provnet-c95523c8-5614-4431-875a-dc8837876da0-to-br-int
+                type: patch
+                options: {peer=patch-br-int-to-provnet-c95523c8-5614-4431-875a-dc8837876da0}
+    ovs_version: "3.7.1"
+[exit_code=0]
+
+$ sudo ovs-vsctl list-br
+br-ex
+br-int
+[exit_code=0]
+
+$ sudo ovn-nbctl show
+switch 06264a26-6af3-40a6-9819-4ea6dc2b1dc7 (neutron-06264a26-6af3-40a6-9819-4ea6dc2b1dc7) (aka public)
+    port a7ec5825-8f88-4831-b4a2-26bb06dc123f
+        type: router
+        router-port: lrp-a7ec5825-8f88-4831-b4a2-26bb06dc123f
+    port provnet-c95523c8-5614-4431-875a-dc8837876da0
+        type: localnet
+        addresses: ["unknown"]
+    port a9628394-a7e9-437c-a42b-02a3343da2a4
+        type: localport
+        addresses: ["fa:16:3e:75:26:e4"]
+switch fb4424c2-583c-42bd-a25f-d4cc6d0cedcd (neutron-fb4424c2-583c-42bd-a25f-d4cc6d0cedcd) (aka private)
+    port 5e33815d-d510-40dd-a401-f5e3667360bd
+        type: localport
+        addresses: ["fa:16:3e:76:59:b1 10.0.0.2 fdf3:7e1a:b2c9:0:f816:3eff:fe76:59b1"]
+    port 10fb1582-6caf-45e5-9457-eebd664aef79
+        type: router
+        router-port: lrp-10fb1582-6caf-45e5-9457-eebd664aef79
+    port 74228f81-9100-435b-8524-446240367a2a
+        type: router
+        router-port: lrp-74228f81-9100-435b-8524-446240367a2a
+router bce77917-8a53-49b2-ab18-4eab3f62111b (neutron-edc21760-44ed-4732-8bdd-6ae45014eb1f) (aka router1)
+    port lrp-10fb1582-6caf-45e5-9457-eebd664aef79
+        mac: "fa:16:3e:5c:9d:02"
+        ipv6-lla: "fe80::f816:3eff:fe5c:9d02"
+        networks: ["fdf3:7e1a:b2c9::1/64"]
+    port lrp-74228f81-9100-435b-8524-446240367a2a
+        mac: "fa:16:3e:d4:ae:a4"
+        ipv6-lla: "fe80::f816:3eff:fed4:aea4"
+        networks: ["10.0.0.1/26"]
+    port lrp-a7ec5825-8f88-4831-b4a2-26bb06dc123f
+        mac: "fa:16:3e:c5:c3:e8"
+        ipv6-lla: "fe80::f816:3eff:fec5:c3e8"
+        networks: ["172.24.4.39/24", "2001:db8::1/64"]
+    nat eaa2459a-f4df-43cd-ae3c-95ce4f5952ec
+        external ip: "172.24.4.39"
+        logical ip: "0.0.0.0/0"
+        type: "snat"
+[exit_code=0]
+
+$ sudo ovn-sbctl show
+Chassis "888dfb42-0701-4ba9-a68f-67442431cfb0"
+    hostname: srv2238372
+    Encap geneve
+        ip: "179.67.230.27"
+        options: {csum="true"}
+    Port_Binding cr-lrp-a7ec5825-8f88-4831-b4a2-26bb06dc123f
+[exit_code=0]

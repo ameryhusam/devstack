@@ -1,0 +1,19 @@
+
+========== MONITORING ==========
+prometheus NOT_INSTALLED
+promtool NOT_INSTALLED
+grafana-server NOT_INSTALLED
+
+$ systemctl show prometheus.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+Result=success
+[exit_code=0]
+
+$ systemctl show grafana-server.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+Result=success
+[exit_code=0]

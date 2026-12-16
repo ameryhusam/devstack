@@ -1,0 +1,28 @@
+
+========== PROJECT GIT STATE ==========
+vm-review-20261216
+commit=a06003b1287251d223e795a9a11b4d2feaf2ed46
+subject=Harden diagnostic command handling and process privacy
+author_date=2026-12-16T22:51:18+03:00
+## vm-review-20261216...github/vm-review-20261216
+?? husam-user-data.yaml
+?? inc/python.before-venv-python-fix
+?? local.conf.backup-20261214-140102
+?? local.conf.backup-20261214-185548
+?? local.conf.backup-20261214-190049
+?? local.conf.before-db-sync
+?? local.conf.before-heat-magnum-20261214-141220
+?? local.conf.before-plugins-20261214-191712
+?? local.conf.before-qemu-tcg
+?? local.conf.before-reinstall
+github	https://github.com/ameryhusam/devstack.git (fetch)
+github	https://github.com/ameryhusam/devstack.git (push)
+origin	https://opendev.org/openstack/devstack (fetch)
+origin	https://opendev.org/openstack/devstack (push)
+
+========== BACKUP FILE INVENTORY - METADATA ONLY ==========
+2026-12-07T00:58 5545 /var/backups/alternatives.tar.3.gz
+2026-12-10T01:09 5663 /var/backups/alternatives.tar.1.gz
+2026-12-04T14:55 2306 /var/backups/alternatives.tar.4.gz
+2026-12-11T00:53 81920 /var/backups/alternatives.tar.0
+2026-12-09T01:42 5658 /var/backups/alternatives.tar.2.gz

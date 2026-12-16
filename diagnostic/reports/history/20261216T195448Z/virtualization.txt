@@ -1,0 +1,89 @@
+
+========== LIBVIRT ==========
+
+$ sudo virsh version
+Compiled against library: libvirt 12.0.0
+Using library: libvirt 12.0.0
+Using API: QEMU 12.0.0
+Running hypervisor: QEMU 10.2.1
+
+[exit_code=0]
+
+$ sudo virsh list --all
+ Id   Name                                            State
+----------------------------------------------------------------
+ -    instance-32290777-41dd-45f3-a963-87c0f923e316   shut off
+ -    instance-73d52d51-cb43-4786-b21c-0970d1461cea   shut off
+
+[exit_code=0]
+
+$ sudo virsh pool-list --all
+ Name   State   Autostart
+---------------------------
+
+[exit_code=0]
+DOMAIN 32290777-41dd-45f3-a963-87c0f923e316
+Id:             -
+Name:           instance-32290777-41dd-45f3-a963-87c0f923e316
+UUID:           32290777-41dd-45f3-a963-87c0f923e316
+OS Type:        hvm
+State:          shut off
+CPU(s):         2
+Max memory:     2097152 KiB
+Used memory:    2097152 KiB
+Persistent:     yes
+Autostart:      disable
+Autostart Once: disable
+Managed save:   no
+Security model: apparmor
+Security DOI:   0
+
+ Type   Device   Target   Source
+----------------------------------------------------------------------------------------------------
+ file   disk     vda      /opt/stack/data/nova/instances/32290777-41dd-45f3-a963-87c0f923e316/disk
+
+ Interface        Type       Source   Model    MAC
+------------------------------------------------------------------
+ tap9bccf798-01   ethernet   -        virtio   fa:16:3e:b0:cb:1c
+
+DOMAIN 73d52d51-cb43-4786-b21c-0970d1461cea
+Id:             -
+Name:           instance-73d52d51-cb43-4786-b21c-0970d1461cea
+UUID:           73d52d51-cb43-4786-b21c-0970d1461cea
+OS Type:        hvm
+State:          shut off
+CPU(s):         2
+Max memory:     2097152 KiB
+Used memory:    2097152 KiB
+Persistent:     yes
+Autostart:      disable
+Autostart Once: disable
+Managed save:   no
+Security model: apparmor
+Security DOI:   0
+
+ Type   Device   Target   Source
+----------------------------------------------------------------------------------------------------
+ file   disk     vda      /opt/stack/data/nova/instances/73d52d51-cb43-4786-b21c-0970d1461cea/disk
+
+ Interface        Type       Source   Model    MAC
+------------------------------------------------------------------
+ tap2c69d0ef-31   ethernet   -        virtio   fa:16:3e:07:b1:9d
+
+
+========== NOVA INSTANCE FILES ==========
+d stack:libvirt 4096 2026-12-16T17:40 /opt/stack/data/nova/instances/32290777-41dd-45f3-a963-87c0f923e316
+f stack:libvirt 86 2026-12-13T17:34 /opt/stack/data/nova/instances/32290777-41dd-45f3-a963-87c0f923e316/disk.info
+f root:root 104841 2026-12-16T18:14 /opt/stack/data/nova/instances/32290777-41dd-45f3-a963-87c0f923e316/console.log
+f stack:libvirt 4681433088 2026-12-16T18:14 /opt/stack/data/nova/instances/32290777-41dd-45f3-a963-87c0f923e316/disk
+d stack:libvirt 4096 2026-12-14T17:45 /opt/stack/data/nova/instances/_base
+f libvirt-qemu:kvm 3758096384 2026-12-14T19:07 /opt/stack/data/nova/instances/_base/e1924989b77528f30c19f6cf634a760ecbda85f6
+f stack:libvirt 34 2026-12-15T06:34 /opt/stack/data/nova/instances/compute_nodes
+d stack:libvirt 4096 2026-12-14T15:02 /opt/stack/data/nova/instances/locks
+f stack:libvirt 0 2026-12-13T17:34 /opt/stack/data/nova/instances/locks/nova-e1924989b77528f30c19f6cf634a760ecbda85f6
+f stack:libvirt 0 2026-12-13T15:45 /opt/stack/data/nova/instances/locks/nova-swap_4096
+f stack:libvirt 0 2026-12-09T18:27 /opt/stack/data/nova/instances/locks/nova-storage-registry-lock
+d stack:libvirt 4096 2026-12-16T17:40 /opt/stack/data/nova/instances/73d52d51-cb43-4786-b21c-0970d1461cea
+f stack:libvirt 86 2026-12-13T17:34 /opt/stack/data/nova/instances/73d52d51-cb43-4786-b21c-0970d1461cea/disk.info
+f root:root 104877 2026-12-16T18:14 /opt/stack/data/nova/instances/73d52d51-cb43-4786-b21c-0970d1461cea/console.log
+f stack:libvirt 1849229312 2026-12-16T18:14 /opt/stack/data/nova/instances/73d52d51-cb43-4786-b21c-0970d1461cea/disk

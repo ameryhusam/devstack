@@ -1,0 +1,52 @@
+
+========== TELECOM OPEN5GS ==========
+open5gs-mmed NOT_INSTALLED
+open5gs-amfd NOT_INSTALLED
+open5gs-smfd NOT_INSTALLED
+open5gs-upfd NOT_INSTALLED
+mongosh NOT_INSTALLED
+  dracut-shutdown.service                                                                           loaded    active   exited  Restore /run/initramfs on shutdown
+● mkinitcpio-generate-shutdown-ramfs.service                                                        not-found inactive dead    mkinitcpio-generate-shutdown-ramfs.service
+  plymouth-switch-root-initramfs.service                                                            loaded    inactive dead    Tell Plymouth To Jump To initramfs
+
+$ ss -lntup
+Netid State  Recv-Q Send-Q  Local Address:Port  Peer Address:PortProcess                                                                                                      
+udp   UNCONN 0      0          127.0.0.54:53         0.0.0.0:*                                                                                                                
+udp   UNCONN 0      0       127.0.0.53%lo:53         0.0.0.0:*                                                                                                                
+udp   UNCONN 0      0       192.168.122.1:53         0.0.0.0:*                                                                                                                
+udp   UNCONN 0      0      0.0.0.0%virbr0:67         0.0.0.0:*                                                                                                                
+udp   UNCONN 0      0           127.0.0.1:323        0.0.0.0:*                                                                                                                
+udp   UNCONN 0      0           127.0.0.1:1721       0.0.0.0:*                                                                                                                
+udp   UNCONN 0      0               [::1]:323           [::]:*                                                                                                                
+tcp   LISTEN 0      70          127.0.0.1:33060      0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      100         127.0.0.1:45099      0.0.0.0:*    users:(("uWSGIWorker2Cor",pid=1625370,fd=4),("uWSGIWorker1Cor",pid=1625369,fd=4),("uwsgi",pid=1625364,fd=4))
+tcp   LISTEN 0      100           0.0.0.0:6080       0.0.0.0:*    users:(("nova-novncproxy",pid=2039400,fd=4))                                                                
+tcp   LISTEN 0      5           127.0.0.1:4330       0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      128           0.0.0.0:25672      0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      4096    127.0.0.53%lo:53         0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      100           0.0.0.0:8775       0.0.0.0:*    users:(("uwsgi",pid=1625371,fd=5),("uwsgi",pid=1625364,fd=5))                                               
+tcp   LISTEN 0      4096    179.67.230.27:2379       0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      4096          0.0.0.0:22         0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      4096       127.0.0.54:53         0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      32      192.168.122.1:53         0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      64          127.0.0.1:6640       0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      1024          0.0.0.0:3306       0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      1024        127.0.0.1:11211      0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      5           127.0.0.1:44321      0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      4096        127.0.0.1:65529      0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      100         127.0.0.1:60998      0.0.0.0:*    users:(("uWSGIWorker2Cor",pid=1917856,fd=4),("uWSGIWorker1Cor",pid=1917855,fd=4),("uwsgi",pid=1917852,fd=4))
+tcp   LISTEN 0      64            0.0.0.0:6642       0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      64            0.0.0.0:6641       0.0.0.0:*                                                                                                                
+tcp   LISTEN 0      128                 *:5672             *:*                                                                                                                
+tcp   LISTEN 0      5               [::1]:44321         [::]:*                                                                                                                
+tcp   LISTEN 0      4096                *:9090             *:*                                                                                                                
+tcp   LISTEN 0      511                 *:80               *:*                                                                                                                
+tcp   LISTEN 0      4096             [::]:22            [::]:*                                                                                                                
+tcp   LISTEN 0      1024            [::1]:11211         [::]:*                                                                                                                
+tcp   LISTEN 0      4096                *:4369             *:*                                                                                                                
+tcp   LISTEN 0      5               [::1]:4330          [::]:*                                                                                                                
+tcp   LISTEN 0      4096                *:2380             *:*                                                                                                                
+[exit_code=0]
+[/opt/telecom]
+/opt/telecom/open5gs-source NOT_FOUND
+/root/lte4g-lab NOT_FOUND

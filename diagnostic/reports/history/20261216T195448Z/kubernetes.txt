@@ -1,0 +1,105 @@
+
+========== KUBERNETES RUNTIMES ==========
+kubeadm NOT_INSTALLED
+kubectl=/opt/stack/bin/kubectl
+kubelet NOT_INSTALLED
+containerd=/usr/bin/containerd
+crictl NOT_INSTALLED
+ctr=/usr/bin/ctr
+helm=/usr/local/bin/helm
+k3s NOT_INSTALLED
+
+$ kubectl config current-context
+error: current-context is not set
+[exit_code=1]
+
+$ kubectl get nodes -o wide
+E1216 19:55:12.759860 2192551 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.760402 2192551 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.761921 2192551 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.762181 2192551 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.763680 2192551 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+[exit_code=1]
+
+$ kubectl get namespaces
+E1216 19:55:12.808145 2192556 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.808509 2192556 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.810234 2192556 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.810663 2192556 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.811958 2192556 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+[exit_code=1]
+
+$ kubectl get pods -A -o wide
+E1216 19:55:12.856504 2192561 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.856898 2192561 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.858299 2192561 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.858578 2192561 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.860038 2192561 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+[exit_code=1]
+
+$ kubectl get services -A -o wide
+E1216 19:55:12.905807 2192566 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.906456 2192566 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.907826 2192566 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.908083 2192566 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.909487 2192566 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+[exit_code=1]
+
+$ kubectl get deployments -A
+E1216 19:55:12.954695 2192570 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.955037 2192570 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.956196 2192570 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.956480 2192570 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:12.958018 2192570 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+[exit_code=1]
+
+$ kubectl get storageclass
+E1216 19:55:13.001018 2192576 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:13.001510 2192576 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:13.003078 2192576 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:13.003416 2192576 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+E1216 19:55:13.004945 2192576 memcache.go:381] "Couldn't get current server API group list" err="Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+[exit_code=1]
+
+$ sudo ctr version
+Client:
+  Version:  v2.4.3
+  Revision: 4c315d1b6e22360ebab31214e9e4302f503988df
+  Go version: go1.27.5
+
+Server:
+  Version:  v2.4.3
+  Revision: 4c315d1b6e22360ebab31214e9e4302f503988df
+  UUID: a435cc64-d07a-4bac-aad6-843ffd80cd65
+[exit_code=0]
+
+$ helm list -A
+Error: Kubernetes cluster unreachable: Get "http://localhost:8080/version": dial tcp [::1]:8080: connect: connection refused
+[exit_code=1]
+
+$ systemctl show kubelet.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+Result=success
+[exit_code=0]
+
+$ systemctl show containerd.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=loaded
+ActiveState=active
+SubState=running
+Result=success
+[exit_code=0]
+
+$ systemctl show k3s.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=not-found
+ActiveState=inactive
+SubState=dead
+Result=success
+[exit_code=0]

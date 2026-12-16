@@ -1,0 +1,133 @@
+
+========== HOST ==========
+2026-12-16T19:54:48Z
+ Static hostname: srv2238372
+       Icon name: computer-vm
+         Chassis: vm 🖴
+      Machine ID: 0afdff578d4e458aa8e3862f94a27852
+         Boot ID: bf90e9ee8161454bb538039c7df10115
+  Virtualization: kvm
+Operating System: Ubuntu 26.04.1 LTS
+          Kernel: Linux 7.0.0-44-generic
+    Architecture: x86-64
+ Hardware Vendor: QEMU
+  Hardware Model: Standard PC _i440FX + PIIX, 1996_
+Hardware Version: pc-i440fx-11.1
+Firmware Version: rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org
+   Firmware Date: Tue 2014-04-01
+    Firmware Age: 12y 8month 2w 2d
+Linux srv2238372 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+VERSION_ID="26.04"
+VERSION_CODENAME=resolute
+
+========== CPU MEMORY STORAGE ==========
+
+$ nproc
+2
+[exit_code=0]
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       4.7Gi       2.0Gi        13Mi       1.3Gi       3.0Gi
+Swap:           11Gi       3.5Gi       8.5Gi
+[exit_code=0]
+
+$ df -hT
+Filesystem     Type   Size  Used Avail Use% Mounted on
+tmpfs          tmpfs  1.6G  2.1M  1.6G   1% /run
+/dev/sda1      ext4    96G   67G   30G  70% /
+tmpfs          tmpfs  3.9G  200K  3.9G   1% /dev/shm
+tmpfs          tmpfs  3.9G  5.2M  3.9G   1% /tmp
+/dev/sda13     ext4   989M  152M  770M  17% /boot
+/dev/sda15     vfat   105M  6.3M   99M   7% /boot/efi
+none           tmpfs  1.0M     0  1.0M   0% /run/credentials/serial-getty@ttyS0.service
+none           tmpfs  1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+none           tmpfs  1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+none           tmpfs  1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+tmpfs          tmpfs  512M  123M  390M  24% /opt/stack/data/etcd
+tmpfs          tmpfs  794M  4.0K  794M   1% /run/user/0
+none           tmpfs  1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+[exit_code=0]
+
+$ lsblk -o NAME\,TYPE\,SIZE\,FSTYPE\,MOUNTPOINTS
+NAME                                                                    TYPE  SIZE FSTYPE      MOUNTPOINTS
+loop0                                                                   loop   30G LVM2_member 
+├─stack--volumes--lvmdriver--1-stack--volumes--lvmdriver--1--pool_tmeta lvm    32M             
+│ └─stack--volumes--lvmdriver--1-stack--volumes--lvmdriver--1--pool     lvm  28.5G             
+└─stack--volumes--lvmdriver--1-stack--volumes--lvmdriver--1--pool_tdata lvm  28.5G             
+  └─stack--volumes--lvmdriver--1-stack--volumes--lvmdriver--1--pool     lvm  28.5G             
+sda                                                                     disk  100G             
+├─sda1                                                                  part 98.9G ext4        /
+├─sda13                                                                 part 1023M ext4        /boot
+├─sda14                                                                 part    4M             
+└─sda15                                                                 part  106M vfat        /boot/efi
+sr0                                                                     rom     4M iso9660     
+[exit_code=0]
+
+========== VIRTUALIZATION ==========
+kvm
+/dev/kvm absent
+filename:       /lib/modules/7.0.0-44-generic/kernel/net/sctp/sctp.ko.zst
+license:        GPL
+description:    Support for the SCTP protocol (RFC2960)
+author:         Linux Kernel SCTP developers <linux-sctp@vger.kernel.org>
+alias:          net-pf-10-proto-132
+alias:          net-pf-2-proto-132
+srcversion:     D47EEDBA965E0FE16A41F9F
+depends:        udp_tunnel,ip6_udp_tunnel
+sctp 516096 11 sctp_diag, Live 0x0000000000000000
+ip6_udp_tunnel 16384 2 sctp,vxlan, Live 0x0000000000000000
+udp_tunnel 36864 2 sctp,vxlan, Live 0x0000000000000000
+
+========== NETWORK ==========
+
+$ ip -brief link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0             UP             80:e8:d4:c7:37:a4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+br-e238bff1cac5  DOWN           ce:d8:8f:00:cb:38 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+virbr0           DOWN           52:54:00:48:ea:26 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+ovs-system       DOWN           62:6e:e3:d5:5c:d9 <BROADCAST,MULTICAST> 
+br-int           DOWN           62:0a:a4:d7:b5:23 <BROADCAST,MULTICAST> 
+br-ex            UNKNOWN        2a:8a:20:e6:17:40 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+tap9bccf798-01   DOWN           fa:16:3e:b0:cb:1c <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+tap2c69d0ef-31   DOWN           fa:16:3e:07:b1:9d <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+[exit_code=0]
+
+$ ip -brief address
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             179.67.230.27/24 2a02:4780:7e:72b::1/48 fe80::82e8:d4ff:fec7:37a4/64 
+br-e238bff1cac5  DOWN           172.18.0.1/16 fe80::ccd8:8fff:fe00:cb38/64 
+virbr0           DOWN           192.168.122.1/24 
+ovs-system       DOWN           
+br-int           DOWN           
+br-ex            UNKNOWN        172.24.4.1/24 2001:db8::2/64 fe80::288a:20ff:fee6:1740/64 
+tap9bccf798-01   DOWN           
+tap2c69d0ef-31   DOWN           
+[exit_code=0]
+
+$ ip route
+default via 179.67.230.254 dev eth0 proto static 
+172.18.0.0/16 dev br-e238bff1cac5 proto kernel scope link src 172.18.0.1 linkdown 
+172.24.4.0/24 dev br-ex proto kernel scope link src 172.24.4.1 
+179.67.230.0/24 dev eth0 proto kernel scope link src 179.67.230.27 
+192.168.100.0/24 via 172.24.4.167 dev br-ex 
+192.168.122.0/24 dev virbr0 proto kernel scope link src 192.168.122.1 linkdown 
+[exit_code=0]
+
+========== FAILED UNITS ==========
+
+$ systemctl --failed --no-pager
+  UNIT                                                                          LOAD   ACTIVE SUB    DESCRIPTION
+● docker-24fba42d7c5fb477c2db7457bffbdfb92cc322f4d13eca86a6afd2af7c5cc6e5.scope loaded failed failed libcontainer container 24fba42d7c5fb477c2db7457bffbdfb92cc322f4d13eca86a6afd2af7c5cc6e5
+● docker-2e6d6b302b33cbb42b1aae035aeee283a990325c969006d52250fb1dd98a08cb.scope loaded failed failed libcontainer container 2e6d6b302b33cbb42b1aae035aeee283a990325c969006d52250fb1dd98a08cb
+● docker-9ee96f98445bda099c2b3da391ae7c1f995636b9646c679e38635ff705bc4770.scope loaded failed failed libcontainer container 9ee96f98445bda099c2b3da391ae7c1f995636b9646c679e38635ff705bc4770
+● docker-a1230cc87e4ea8dcaec25d268501072f2dd9a5b6a9cd407b59ecc29110827a06.scope loaded failed failed libcontainer container a1230cc87e4ea8dcaec25d268501072f2dd9a5b6a9cd407b59ecc29110827a06
+● devstack@n-cpu.service                                                        loaded failed failed Devstack devstack@n-cpu.service
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+5 loaded units listed.
+[exit_code=0]

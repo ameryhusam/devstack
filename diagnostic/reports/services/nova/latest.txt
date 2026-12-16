@@ -1,0 +1,141 @@
+
+========== NOVA SAFE CONFIGURATION ==========
+[/etc/nova/nova.conf]
+[DEFAULT] compute_driver = libvirt.LibvirtDriver
+[DEFAULT] transport_url=<value withheld>
+[DEFAULT] instances_path = /opt/stack/data/nova/instances
+[DEFAULT] my_ip = 179.67.230.27
+[database] connection=<value withheld>
+[api_database] connection=<value withheld>
+[cache] enabled = True
+[oslo_messaging_notifications] transport_url=<value withheld>
+[libvirt] virt_type = qemu
+[/etc/nova/nova-cpu.conf]
+[DEFAULT] compute_driver = libvirt.LibvirtDriver
+[DEFAULT] transport_url=<value withheld>
+[DEFAULT] instances_path = /opt/stack/data/nova/instances
+[DEFAULT] my_ip = 179.67.230.27
+[cache] enabled = True
+[oslo_messaging_notifications] transport_url=<value withheld>
+[libvirt] virt_type = qemu
+
+========== NOVA CELLS ==========
+
+$ /opt/stack/data/venv/bin/nova-manage --config-file /etc/nova/nova.conf cell_v2 list_cells
+Quorum queues are disabled (rabbit_quorum_queue and rabbit_transient_quorum_queue set to False). rabbit_quorum_queue and rabbit_transient_quorum_queue will default to True in a future release, which needs the existing queues and exchanges to be removed first. RabbitMQ 4.3.0 and later refuse to create the transient non-exclusive queues this configuration declares.
+Quorum queues are disabled (rabbit_quorum_queue and rabbit_transient_quorum_queue set to False). rabbit_quorum_queue and rabbit_transient_quorum_queue will default to True in a future release, which needs the existing queues and exchanges to be removed first. RabbitMQ 4.3.0 and later refuse to create the transient non-exclusive queues this configuration declares.
+INFO dbcounter [[01;36mNone req-b28a2255-4597-46c1-b7f7-7e05bfe65083 [00;36mNone None] [01;35mRegistered counter for database nova_api[00m
+DEBUG dbcounter [[00;36m-] [01;35m[2192476] Writer thread running[00m [00;33m{{(pid=2192476) stat_writer /opt/stack/data/venv/lib/python3.14/site-packages/dbcounter.py:102}}[00m
++-------+--------------------------------------+---------------------------------------------------------+------------------------------------------------------------------------------+----------+
+|  Name |                 UUID                 |                      Transport URL                      |                             Database Connection                              | Disabled |
++-------+--------------------------------------+---------------------------------------------------------+------------------------------------------------------------------------------+----------+
+| cell0 | 00000000-0000-0000-0000-000000000000 |                          none:/                         | mysql+pymysql://root:****@127.0.0.1/nova_cell0?charset=utf8&plugin=dbcounter |  False   |
+| cell1 | 4b4cb6b7-f5d1-4dc9-82fb-13f74a1a7d8b | rabbit://stackrabbit:****@179.67.230.27:5672/nova_cell1 | mysql+pymysql://root:****@127.0.0.1/nova_cell1?charset=utf8&plugin=dbcounter |  False   |
++-------+--------------------------------------+---------------------------------------------------------+------------------------------------------------------------------------------+----------+
+[exit_code=0]
+
+$ /opt/stack/data/venv/bin/nova-manage --config-file /etc/nova/nova.conf cell_v2 list_hosts
+Quorum queues are disabled (rabbit_quorum_queue and rabbit_transient_quorum_queue set to False). rabbit_quorum_queue and rabbit_transient_quorum_queue will default to True in a future release, which needs the existing queues and exchanges to be removed first. RabbitMQ 4.3.0 and later refuse to create the transient non-exclusive queues this configuration declares.
+Quorum queues are disabled (rabbit_quorum_queue and rabbit_transient_quorum_queue set to False). rabbit_quorum_queue and rabbit_transient_quorum_queue will default to True in a future release, which needs the existing queues and exchanges to be removed first. RabbitMQ 4.3.0 and later refuse to create the transient non-exclusive queues this configuration declares.
+INFO dbcounter [[01;36mNone req-8624c9f7-62ed-42cd-a510-38ef1ef4d223 [00;36mNone None] [01;35mRegistered counter for database nova_api[00m
+DEBUG dbcounter [[00;36m-] [01;35m[2192488] Writer thread running[00m [00;33m{{(pid=2192488) stat_writer /opt/stack/data/venv/lib/python3.14/site-packages/dbcounter.py:102}}[00m
++-----------+-----------+----------+
+| Cell Name | Cell UUID | Hostname |
++-----------+-----------+----------+
++-----------+-----------+----------+
+[exit_code=0]
+
+========== NOVA SERVICE STATES ==========
+
+$ systemctl show devstack@n-api.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=loaded
+ActiveState=active
+SubState=running
+Result=success
+[exit_code=0]
+
+$ systemctl show devstack@n-api-meta.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=loaded
+ActiveState=active
+SubState=running
+Result=success
+[exit_code=0]
+
+$ systemctl show devstack@n-cond-cell1.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=loaded
+ActiveState=active
+SubState=running
+Result=success
+[exit_code=0]
+
+$ systemctl show devstack@n-cpu.service --no-pager -p LoadState -p ActiveState -p SubState -p Result
+LoadState=loaded
+ActiveState=failed
+SubState=failed
+Result=exit-code
+[exit_code=0]
+
+========== NOVA ERROR JOURNAL ==========
+[devstack@n-api]
+[devstack@n-cond-cell1]
+Dec 16 19:51:57 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:00 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:07 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:10 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:17 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:20 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:27 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:30 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:37 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:40 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:47 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:50 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:52:57 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:00 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:07 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:10 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:17 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:20 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:27 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:30 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:37 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:40 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:47 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:50 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:53:57 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:00 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:07 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:10 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:17 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:20 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:27 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:30 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:37 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:40 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:47 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:50 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:54:57 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:55:00 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:55:07 srv2238372 nova-conductor[1625789]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+Dec 16 19:55:10 srv2238372 nova-conductor[1625786]: ERROR nova.servicegroup.drivers.db [-] The services table record for the nova-conductor service on host srv2238372 is gone. You either need to stop this service if it should be deleted or restart it to recreate the record in the database.: nova.exception.ServiceNotFound: Service 1 could not be found.
+[devstack@n-cpu]
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service [None req-5571fddf-1f38-4a43-8037-20376dfc15ed None None] The service failed to start: nova.exception.InvalidConfiguration: My hypervisor has existing instances, but I appear to be a new service in this database. Possible database configuration error, refusing to start!
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service Traceback (most recent call last):
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service   File "/opt/stack/data/venv/lib/python3.14/site-packages/oslo_service/backend/_threading/service.py", line 416, in launch_service
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     self.service.start()
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     ~~~~~~~~~~~~~~~~~~^^
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service   File "/opt/stack/nova/nova/service.py", line 222, in start
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     self.manager.init_host(self.service_ref)
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service   File "/opt/stack/nova/nova/compute/manager.py", line 1598, in init_host
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     self._sanity_check_new_host()
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service   File "/opt/stack/nova/nova/compute/manager.py", line 1548, in _sanity_check_new_host
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     raise exception.InvalidConfiguration(
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service     ...<2 lines>...
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service         'configuration error, refusing to start!')
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service nova.exception.InvalidConfiguration: My hypervisor has existing instances, but I appear to be a new service in this database. Possible database configuration error, refusing to start!
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: ERROR oslo_service.backend._threading.service 
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: WARNING nova.service [None req-5571fddf-1f38-4a43-8037-20376dfc15ed None None] manager_shutdown_timeout (160) is higher than graceful_shutdown_timeout (5); the service may be killed before the manager finishes waiting.: nova.exception.InvalidConfiguration: My hypervisor has existing instances, but I appear to be a new service in this database. Possible database configuration error, refusing to start!
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: INFO nova.manager [-] Graceful shutdown: all in-progress tasks finished. completed tasks: 0, failed tasks: 0
+Dec 16 18:58:19 srv2238372 nova-compute[2186721]: WARNING nova.service [None req-5571fddf-1f38-4a43-8037-20376dfc15ed None None] nova-compute manager graceful shutdown did not complete within the 0 second, proceeding with service shutdown.: nova.exception.InvalidConfiguration: My hypervisor has existing instances, but I appear to be a new service in this database. Possible database configuration error, refusing to start!
