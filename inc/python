@@ -45,8 +45,8 @@ function setup_devstack_virtualenv {
     fi
     if [[ ":$PATH:" != *":$DEVSTACK_VENV/bin:"* ]] ; then
         export PATH="$DEVSTACK_VENV/bin:$PATH"
-        export PYTHON="$DEVSTACK_VENV/bin/python3"
     fi
+    export PYTHON="$DEVSTACK_VENV/bin/python3"
 }
 
 # Get the path to the pip command.
