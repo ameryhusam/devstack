@@ -4,7 +4,7 @@ set -Eeuo pipefail
 umask 077
 REPO_DIR="${REPO_DIR:-/opt/stack/devstack}"
 REMOTE="${DIAG_GIT_REMOTE:-github}"
-BRANCH="${DIAG_GIT_BRANCH:-vm-review-20261216}"
+BRANCH="${DIAG_GIT_BRANCH:-training-orchestration-20261216}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 LOCAL_ROOT="${DIAG_LOCAL_ROOT:-$HOME/diagnostic}"
 RUN_DIR="$LOCAL_ROOT/$STAMP"
@@ -65,25 +65,70 @@ collect_openstack(){
  done
 }
 collect_nova(){
- section "NOVA SAFE CONFIGURATION"
- for cfg in /etc/nova/nova.conf /etc/nova/nova-cpu.conf; do
-  [[ -r "$cfg" ]] || continue; echo "[$cfg]"
-  awk '/^[[:space:]]*\[/ {s=$0}
-   /^[[:space:]]*(host|my_ip|compute_driver|virt_type|instances_path|enabled)[[:space:]]*=/ {print s " " $0}
-   /^[[:space:]]*(connection|transport_url)[[:space:]]*=/ {k=$0;sub(/^[[:space:]]*/,"",k);sub(/[[:space:]]*=.*/,"",k);print s " " k "=<value withheld>"}' "$cfg"
+ section "NOVA CONFIGURATION FILE INVENTORY"
+ for cfg in /etc/nova/nova.conf /etc/nova/nova-cpu.conf /opt/stack/etc/nova/nova.conf /opt/stack/etc/nova/nova-cpu.conf; do
+  [[ -e "$cfg" ]] || continue
+  echo "[$cfg]"
+  sudo stat -c 'owner=%U:%G mode=%a size=%s modified=%y' "$cfg" 2>&1 || true
+  if [[ ! -r "$cfg" ]]; then echo "NOT_READABLE"; continue; fi
+  # Print only an allow-list of non-secret Nova settings. All connection
+  # strings, passwords, tokens, URLs and credentials are deliberately omitted.
+  awk '
+   /^[[:space:]]*\[/ { section=$0 }
+   /^[[:space:]]*[#;]/ { next }
+   /^[[:space:]]*$/ { next }
+   {
+    line=$0
+    if (line !~ /^[[:space:]]*[A-Za-z0-9_.-]+[[:space:]]*=/) next
+    key=line
+    sub(/^[[:space:]]*/, "", key)
+    sub(/[[:space:]]*=.*/, "", key)
+    value=line
+    sub(/^[^=]*=[[:space:]]*/, "", value)
+    if ((section=="[DEFAULT]" || section=="[default]") &&
+        key ~ /^(host|my_ip|compute_driver|state_path|instances_path|enabled_apis|use_neutron|firewall_driver|cpu_allocation_ratio|ram_allocation_ratio|reserved_host_memory_mb|vif_plugging_timeout|vif_plugging_is_fatal)$/) {
+      print section " " key "=" value
+    } else if (section=="[libvirt]" &&
+        key ~ /^(virt_type|cpu_mode|cpu_model|images_type|disk_cachemodes|hw_machine_type)$/) {
+      print section " " key "=" value
+    } else if (key ~ /^(transport_url|connection|connection_uri|password|username|auth_url|memcached_servers|metadata_proxy_shared_secret|service_password)$/) {
+      print section " " key "=<REDACTED>"
+    }
+   }' "$cfg" 2>&1
  done
- section "NOVA CELLS"
+ section "NOVA COMPUTE SYSTEMD DEFINITION"
+ for unit in devstack@n-cpu.service; do
+  systemctl show "$unit" --no-pager \
+   -p LoadState -p ActiveState -p SubState -p Result \
+   -p FragmentPath -p DropInPaths -p EnvironmentFiles -p ExecStart 2>&1 || true
+ done
+ section "NOVA CELLS AND HOST REGISTRATION"
  NM=/opt/stack/data/venv/bin/nova-manage
- if [[ -x "$NM" ]]; then run "$NM" --config-file /etc/nova/nova.conf cell_v2 list_cells; run "$NM" --config-file /etc/nova/nova.conf cell_v2 list_hosts; fi
+ if [[ -x "$NM" ]]; then
+  run "$NM" --config-file /etc/nova/nova.conf cell_v2 list_cells
+  run "$NM" --config-file /etc/nova/nova.conf cell_v2 list_hosts
+ else echo "nova-manage NOT_FOUND at $NM"; fi
+ section "NOVA SERVICE AND PLACEMENT API VIEWS"
+ if have openstack && [[ -n "${OS_AUTH_URL:-}" ]]; then
+  run openstack compute service list --service nova-compute --long
+  run openstack hypervisor list --long
+  run openstack resource provider list
+  run openstack endpoint list --service placement
+ else echo "OpenStack admin authentication not loaded"; fi
  section "NOVA SERVICE STATES"
- for u in devstack@n-api devstack@n-api-meta devstack@n-cond-cell1 devstack@n-cpu; do run systemctl show "$u.service" --no-pager -p LoadState -p ActiveState -p SubState -p Result; done
- section "NOVA ERROR JOURNAL"
- for u in devstack@n-api devstack@n-cond-cell1 devstack@n-cpu; do
-  echo "[$u]"; sudo journalctl -u "$u.service" -n 120 --no-pager 2>/dev/null |
-   grep -Ei 'ERROR|CRITICAL|Traceback|InvalidConfiguration|exception|failed' |
-   sed -E 's#(://[^:/[:space:]]+:)[^@/[:space:]]+@#\1<REDACTED>@#g' | tail -n 40 || true
+ for u in devstack@n-api devstack@n-api-meta devstack@n-cond-cell1 devstack@n-cpu; do
+  run systemctl show "$u.service" --no-pager -p LoadState -p ActiveState -p SubState -p Result
+ done
+ section "NOVA COMPUTE JOURNAL - RECENT ERRORS"
+ for u in devstack@n-cpu devstack@n-cond-cell1 devstack@n-api; do
+  echo "[$u]"
+  sudo journalctl -u "$u.service" --since "2 hours ago" --no-pager 2>/dev/null |
+   grep -Ei 'ERROR|CRITICAL|Traceback|InvalidConfiguration|exception|failed|refusing to start|hypervisor' |
+   sed -E 's#(://[^:/[:space:]]+:)[^@/[:space:]]+@#\1<REDACTED>@#g; s#(password|passwd|token|secret)[=:][^[:space:]]+#\1=<REDACTED>#Ig' |
+   tail -n 100 || true
  done
 }
+
 collect_infra(){
  section "OPENSTACK SERVICE PROCESSES"
  systemctl list-units --all --type=service --no-pager 2>/dev/null |
