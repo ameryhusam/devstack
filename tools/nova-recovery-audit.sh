@@ -59,7 +59,7 @@ fi
 section "NOVA INSTANCE FILES"
 INSTANCE_DIR="/opt/stack/data/nova/instances"
 if [[ -d "$INSTANCE_DIR" ]]; then
-    find "$INSTANCE_DIR" -mindepth 1 -maxdepth 2 -printf '%y %p\n' 2>&1 | head -200
+    find "$INSTANCE_DIR" -mindepth 1 -maxdepth 2 -printf '%y %p\n' 2>&1 | sed -n '1,200p'
 else
     echo "Not found: $INSTANCE_DIR"
 fi
