@@ -14,8 +14,8 @@ parameters:
   flavor:
     type: string
     label: Nova flavor
-    description: Existing flavor name or ID. m1.medium is the suggested target (2 vCPU, 4 GiB RAM).
-    default: m1.medium
+    description: Existing flavor name or ID. m1.small is the lightweight test target (1 vCPU, 2 GiB RAM, 20 GiB root disk).
+    default: m1.small
 
   private_network_id:
     type: string
@@ -66,7 +66,7 @@ resources:
   training_vm:
     type: OS::Nova::Server
     properties:
-      name: telco-training-ubuntu
+      name: telco-training-ubuntu-01
       image: { get_param: image_id }
       flavor: { get_param: flavor }
       networks:
@@ -103,7 +103,7 @@ outputs:
 
   server_name:
     description: Name of the training VM.
-    value: telco-training-ubuntu
+    value: telco-training-ubuntu-01
 
   port_id:
     description: Neutron port created by this stack.
