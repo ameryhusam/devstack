@@ -59,8 +59,9 @@ collect_openstack(){
  echo "OS_AUTH_URL is set; value withheld"
  for args in "compute service list --long" "hypervisor list --long" "server list --all-projects --long" "project list --long" "image list --long" "network list --long" "subnet list" "router list --long" "port list --long" "volume list --long" "endpoint list"; do
   echo "--- openstack $args ---"
-  # args are fixed constants defined above
-  openstack $args 2>&1 || true
+  # Split only fixed command strings declared in this script.
+  read -r -a cmd <<< "$args"
+  openstack "${cmd[@]}" 2>&1 || true
  done
 }
 collect_nova(){
@@ -121,7 +122,7 @@ collect_telecom(){
  done
  systemctl list-units --all --type=service --no-pager 2>/dev/null |
   grep -Ei 'open5gs|mme|amf|smf|upf|sgw|hss|pcrf|mongo|srsran|ueransim' || true
- ps -eo pid,comm,args --sort=comm 2>/dev/null |
+ ps -eo pid,comm --sort=comm 2>/dev/null |
   grep -Ei '[o]pen5gs|[s]rsran|[u]eransim|[m]me|[a]mf|[s]mf|[u]pf|[h]ss' |
   sed -E 's#(password|passwd|token|secret)=([^ ]+)#\1=<REDACTED>#Ig' || true
  run ss -lntup
