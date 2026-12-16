@@ -3,7 +3,7 @@ heat_template_version: 2018-08-31
 description: >
   Single Ubuntu training VM for kubeadm/containerd and Open5GS learning.
   Reuses an existing Glance image, Nova flavor, and Neutron network.
-  Creates only this stack's VM and SSH security group.
+  Creates only this stack's VM, network port, and SSH security group.
 
 parameters:
   image_id:
@@ -55,14 +55,13 @@ resources:
           port_range_min: 22
           port_range_max: 22
           remote_ip_prefix: { get_param: ssh_cidr }
-        - direction: egress
-          ethertype: IPv4
-          protocol: null
-          remote_ip_prefix: 0.0.0.0/0
-        - direction: egress
-          ethertype: IPv6
-          protocol: null
-          remote_ip_prefix: ::/0
+
+  training_port:
+    type: OS::Neutron::Port
+    properties:
+      network_id: { get_param: private_network_id }
+      security_groups:
+        - { get_resource: training_ssh_security_group }
 
   training_vm:
     type: OS::Nova::Server
@@ -71,9 +70,7 @@ resources:
       image: { get_param: image_id }
       flavor: { get_param: flavor }
       networks:
-        - network: { get_param: private_network_id }
-      security_groups:
-        - { get_resource: training_ssh_security_group }
+        - port: { get_resource: training_port }
       config_drive: true
       user_data_format: RAW
       user_data:
@@ -107,6 +104,10 @@ outputs:
   server_name:
     description: Name of the training VM.
     value: telco-training-ubuntu
+
+  port_id:
+    description: Neutron port created by this stack.
+    value: { get_resource: training_port }
 
   security_group_id:
     description: SSH security group created by this stack.
