@@ -70,10 +70,10 @@ collect_nova(){
   [[ -e "$cfg" ]] || continue
   echo "[$cfg]"
   sudo stat -c 'owner=%U:%G mode=%a size=%s modified=%y' "$cfg" 2>&1 || true
-  if [[ ! -r "$cfg" ]]; then echo "NOT_READABLE"; continue; fi
+  if ! sudo test -r "$cfg"; then echo "NOT_READABLE_EVEN_WITH_SUDO"; continue; fi
   # Print only an allow-list of non-secret Nova settings. All connection
   # strings, passwords, tokens, URLs and credentials are deliberately omitted.
-  awk '
+  sudo awk '
    /^[[:space:]]*\[/ { section=$0 }
    /^[[:space:]]*[#;]/ { next }
    /^[[:space:]]*$/ { next }
