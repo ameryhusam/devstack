@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${ROOT_DIR}/config/lab.env"
+TEMPLATE="${ROOT_DIR}/heat/telco-training.yaml"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "ERROR: $ENV_FILE not found."
@@ -27,6 +28,11 @@ for cmd in openstack python3; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: missing command: $cmd"; exit 2; }
 done
 
+if [[ ! -f "$TEMPLATE" ]]; then
+  echo "ERROR: Heat template not found: $TEMPLATE"
+  exit 2
+fi
+
 if [[ -z "${OS_AUTH_URL:-}" || -z "${OS_PROJECT_NAME:-}" ]]; then
   echo "ERROR: OpenStack credentials are not loaded. Run: source openrc admin admin"
   exit 2
@@ -42,10 +48,16 @@ if ! grep -Eq '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp[0-9]+) ' "$LAB_SSH_PUBLIC_
   exit 2
 fi
 
-if [[ "$LAB_SSH_CIDR" == "0.0.0.0/0" || "$LAB_SSH_CIDR" == "::/0" ]]; then
-  echo "ERROR: unrestricted SSH ingress is blocked by this preflight."
-  exit 2
-fi
+python3 - "$LAB_SSH_CIDR" <<'PY'
+import ipaddress
+import sys
+try:
+    net = ipaddress.ip_network(sys.argv[1], strict=False)
+except ValueError as exc:
+    raise SystemExit(f"ERROR: invalid LAB_SSH_CIDR: {exc}")
+if net.prefixlen == 0:
+    raise SystemExit("ERROR: unrestricted SSH ingress is blocked; use a trusted /32 or narrower CIDR.")
+PY
 
 echo "===== READ-ONLY TRAINING PREFLIGHT ====="
 echo "Project: ${OS_PROJECT_NAME}"
