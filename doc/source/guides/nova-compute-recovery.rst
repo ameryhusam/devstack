@@ -20,8 +20,8 @@ Run as the stack user:
 
   cd /opt/stack/devstack
   git fetch github
-  git switch vm-review-20261216
-  git pull --ff-only github vm-review-20261216
+  git switch training-orchestration-20261216
+  git pull --ff-only github training-orchestration-20261216
   bash -n diagnostic/run.sh
   source /opt/stack/devstack/openrc admin admin
   bash diagnostic/run.sh --upload
@@ -40,7 +40,9 @@ Report layout
   before/after comparison.
 
 The collector covers host OS and hardware, KVM/SCTP, libvirt and guest disks,
-OpenStack APIs and service units, Nova cells and host mappings, Kubernetes,
+OpenStack APIs and service units, Nova configuration allow-list fields from
+nova.conf and nova-cpu.conf, file ownership/mode, effective systemd unit
+metadata, Nova cells and host mappings, Placement visibility, Kubernetes,
 containerd and Helm, Open5GS/LTE processes, OVN/OVS, monitoring, repository
 state, and backup-file metadata. Components that are absent are marked
 NOT_INSTALLED or NOT_FOUND rather than assumed to be broken.
@@ -66,6 +68,15 @@ correct database.
 
 Compare these sources:
 
+* The exact configuration file passed to nova-compute by the systemd unit,
+  including /etc/nova/nova-cpu.conf when present; do not assume that the
+  filename alone proves which configuration file the service loads.
+* Safe [DEFAULT] identity and path settings (host, my_ip, compute_driver,
+  state_path, instances_path) and [libvirt] settings (virt_type, cpu_mode,
+  cpu_model), compared with nova.conf. Never expose transport_url,
+  connection_uri, database connection strings, passwords, or tokens.
+* The effective systemd ExecStart, FragmentPath, DropInPaths and
+  EnvironmentFiles metadata for devstack@n-cpu.service.
 * Libvirt domain UUIDs, states, disk paths, and interfaces.
 * Nova API server records and compute service records.
 * Nova cell registry and host mappings.
@@ -112,8 +123,12 @@ created project with the same name does not restore the original project UUID.
 B. Nova database is intact but host or cell mapping differs
 -----------------------------------------------------------
 
-Correct only a proven mismatch using the supported administrative workflow
-for the installed Nova release. Preserve the existing host identity and cell
+First verify that nova-compute loads the intended configuration file and that
+its host, my_ip, compute_driver, virt_type, state_path and instances_path are
+consistent with the existing Libvirt host and Nova service records. Compare
+transport configuration privately without publishing credentials. Correct
+only a proven mismatch using the supported administrative workflow for the
+installed Nova release. Preserve the existing host identity and cell
 association. Before restarting compute, verify server UUIDs against Libvirt
 domains and verify Placement inventory and allocations.
 
