@@ -20,6 +20,7 @@ Walk through various setups used by stackers
    guides/neutron
    guides/devstack-with-nested-kvm
    guides/nova
+   guides/nova-compute-recovery
    guides/devstack-with-octavia
    guides/devstack-with-ldap
 
