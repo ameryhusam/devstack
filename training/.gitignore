@@ -1,0 +1,17 @@
+# Local deployment values and secrets
+config/lab.env
+config/*.local
+config/*secret*
+config/*password*
+
+# SSH keys and generated cloud-init material
+*.pem
+*.key
+id_*
+*.pub.local
+cloud-init*.yaml
+user-data*.yaml
+
+# Local run artifacts
+*.log
+*.state
