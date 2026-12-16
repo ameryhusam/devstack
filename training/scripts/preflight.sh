@@ -20,7 +20,7 @@ source "$ENV_FILE"
 : "${LAB_SSH_CIDR:?Set LAB_SSH_CIDR in training/config/lab.env}"
 : "${LAB_SSH_PUBLIC_KEY_FILE:?Set LAB_SSH_PUBLIC_KEY_FILE in training/config/lab.env}"
 
-LAB_FLAVOR="${LAB_FLAVOR:-m1.medium}"
+LAB_FLAVOR="${LAB_FLAVOR:-m1.small}"
 LAB_STACK_NAME="${LAB_STACK_NAME:-telco-training}"
 LAB_LOGIN_USER="${LAB_LOGIN_USER:-labadmin}"
 
