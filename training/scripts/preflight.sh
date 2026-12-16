@@ -91,7 +91,18 @@ openstack image show "$LAB_IMAGE_ID" -f yaml
 
 echo
 echo "===== NOVA FLAVOR ====="
-openstack flavor show "$LAB_FLAVOR" -f yaml
+FLAVOR_JSON="$(openstack flavor show "$LAB_FLAVOR" -f json 2>&1)" || {
+  echo "$FLAVOR_JSON"; echo "ERROR: flavor is not visible to the current project."; exit 1;
+}
+printf '%s\n' "$FLAVOR_JSON" | python3 -c '
+import json,sys
+f=json.load(sys.stdin)
+actual=(int(f.get("vcpus", -1)), int(f.get("ram", -1)), int(f.get("disk", -1)))
+expected=(1, 2048, 20)
+print("vCPUs=%s RAM_MB=%s root_disk_GB=%s" % actual)
+if actual != expected:
+    raise SystemExit("ERROR: expected m1.small-equivalent (1 vCPU, 2048 MB RAM, 20 GB root disk); got %r" % (actual,))
+'
 
 echo
 echo "===== NEUTRON NETWORK ====="
